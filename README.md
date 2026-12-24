@@ -19,7 +19,7 @@ Teks yang dibacakan tombol "Dengarkan" ada di `<script id="narasi">` di bagian b
 
 Tombol playlist ada di bagian `id="playlist"` pada `index.html`. Isi `data-playlist` dengan ID setelah `list=` di tautan YouTube, lalu hapus `disabled` kalau tombolnya belum aktif. Untuk playlist pertama, ubah juga tautan "Buka di YouTube" di bawahnya.
 
-Playlist harus **Publik** atau **Tidak publik**, bukan **Pribadi**. Lagu yang ditambah atau dihapus di YouTube otomatis ikut terputar di situs, tetapi daftar judulnya tidak. Perbarui juga `<ol class="daftar-lagu">` di `index.html`: `data-lagu` berisi ID playlist, dan `data-video` berisi ID video tiap lagu. Jumlah lagu dihitung otomatis.
+Playlist harus **Publik** atau **Tidak publik**, bukan **Pribadi**. Lagu yang ditambah atau dihapus di YouTube otomatis ikut terputar di situs, tetapi daftar judulnya tidak. Perbarui juga `<div class="kotak-lagu">` di `index.html`: `data-lagu` berisi ID playlist, dan `data-video` berisi ID video tiap lagu. Jumlah lagu dihitung otomatis.
 
 ## Melihat di komputer sendiri
 

@@ -304,7 +304,7 @@ a:where(:hover) {
 }
 
 .playlist-info {
-  flex: 1 1 320px;
+  flex: 1 1 360px;
   min-width: 0;
 }
 
@@ -430,23 +430,49 @@ a:where(:hover) {
   cursor: pointer;
 }
 
-.daftar-lagu {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  max-height: 400px;
-  overflow-y: auto;
-  scrollbar-color: #3A3A3A transparent;
+/* Kotak daftar lagu: menampilkan 4-5 lagu, sisanya digulir */
+.kotak-lagu {
+  position: relative;
+  height: 304px;
+  margin-top: 24px;
+  background: #141414;
+  border-radius: 20px;
+  overflow: hidden;
 }
 
-.daftar-lagu[hidden] {
+.kotak-lagu[hidden] {
   display: none;
+}
+
+.daftar-lagu {
+  position: absolute;
+  inset: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5A5A5A transparent;
+}
+
+/* Dua kolom: tinggi kotak lagu mengikuti kotak video di sebelahnya */
+@media (min-width: 1080px) {
+  .playlist-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kotak-lagu {
+    flex: 1;
+    height: auto;
+    min-height: 272px;
+  }
 }
 
 .lagu {
   width: 100%;
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
   padding: 10px 8px;
   border: none;
@@ -469,8 +495,8 @@ a:where(:hover) {
 }
 
 .lagu-ikon {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: none;
   border-radius: 999px;
   background: #262626;
@@ -489,10 +515,13 @@ a:where(:hover) {
 .lagu-judul,
 .lagu-penyanyi {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lagu-judul {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -1259,6 +1288,10 @@ a:where(:hover) {
 
 /* ---------- Tampilan HP ---------- */
 @media (max-width: 640px) {
+  .lagu-judul {
+    white-space: normal;
+  }
+
   .pemutar-tautan {
     margin-left: 0;
   }

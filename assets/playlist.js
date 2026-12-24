@@ -17,8 +17,17 @@
 
   function tandai(video) {
     document.querySelectorAll('.lagu').forEach(function (l) {
-      if (l.dataset.video === video) l.setAttribute('aria-current', 'true');
-      else l.removeAttribute('aria-current');
+      if (l.dataset.video !== video) {
+        l.removeAttribute('aria-current');
+        return;
+      }
+      l.setAttribute('aria-current', 'true');
+      // Gulir daftarnya saja, bukan halamannya, sampai lagu ini terlihat.
+      var kotak = l.closest('.daftar-lagu');
+      var atas = l.parentNode.offsetTop;
+      var bawah = atas + l.offsetHeight;
+      if (atas < kotak.scrollTop) kotak.scrollTop = atas;
+      else if (bawah > kotak.scrollTop + kotak.clientHeight) kotak.scrollTop = bawah - kotak.clientHeight;
     });
   }
 
