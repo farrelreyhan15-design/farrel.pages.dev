@@ -9,10 +9,17 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `kisah/1.html` sampai `kisah/6.html`: enam bagian kisah
 - `assets/style.css`: gaya semua halaman
 - `assets/main.js`: tombol "Dengarkan kisah ini"
+- `assets/playlist.js`: pemutar playlist YouTube di beranda
 - `_redirects`: mengalihkan folder rancangan ke beranda supaya tidak tampil di situs
 - `design/`: rancangan asli
 
 Teks yang dibacakan tombol "Dengarkan" ada di `<script id="narasi">` di bagian bawah tiap halaman kisah. Kalau teks kisah berubah, ubah juga bagian itu.
+
+## Mengganti playlist
+
+Tombol playlist ada di bagian `id="playlist"` pada `index.html`. Isi `data-playlist` dengan ID setelah `list=` di tautan YouTube, lalu hapus `disabled` kalau tombolnya belum aktif. Untuk playlist pertama, ubah juga tautan "Buka di YouTube" di bawahnya.
+
+Playlist harus **Publik** atau **Tidak publik**, bukan **Pribadi**. Lagu yang ditambah atau dihapus di YouTube otomatis ikut berubah di situs.
 
 ## Melihat di komputer sendiri
 
@@ -32,7 +39,7 @@ Lalu buka http://localhost:8000.
 
 ## Yang masih perlu diisi
 
-- Daftar lagu dan sampul playlist di `index.html`
+- Playlist "Teman menulis" dan "Malam yang panjang" di `index.html`
 - Gambar proyek dan ringkasan sertifikasi BNSP di `portofolio.html`
 - Judul Bagian 7 di `kisah/6.html`
 - Tombol unduh CV, setelah file PDF-nya tersedia
