@@ -59,9 +59,24 @@ function perangkat(ua) {
   return /mobi|iphone|android/i.test(ua) ? 'HP' : 'Laptop';
 }
 
+// Aplikasi sering tidak mengirim alamat asal, tetapi browser bawaannya
+// menyebut nama aplikasinya. Instagram juga menandai tautan di bio.
+function aplikasi(request, url) {
+  const ua = request.headers.get('user-agent') || '';
+  if (/\bInstagram\b/.test(ua) || /^(ig|instagram)$/i.test(url.searchParams.get('utm_source') || '')) return 'dari Instagram';
+  if (/LinkedInApp/.test(ua)) return 'dari LinkedIn';
+  if (/\bFB(AN|AV)\b/.test(ua)) return 'dari Facebook';
+  return null;
+}
+
 function asal(request, url) {
-  let dari;
-  try { dari = new URL(request.headers.get('referer')); } catch (e) { return 'langsung'; }
+  let dari = null;
+  try { dari = new URL(request.headers.get('referer')); } catch (e) { /* tidak dikirim */ }
+  if (!dari || dari.origin !== url.origin) {
+    const app = aplikasi(request, url);
+    if (app) return app;
+  }
+  if (!dari) return 'langsung';
   if (dari.origin === url.origin) return 'dari ' + (NAMA[lamanDari(dari.pathname)] || 'laman ini');
   const h = dari.hostname.toLowerCase().replace(/^www\./, '');
   const dikenal = [[/(^|\.)linkedin\.|^lnkd\.in$/, 'LinkedIn'], [/(^|\.)google\./, 'Google'], [/(^|\.)instagram\./, 'Instagram'],
