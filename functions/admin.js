@@ -1,6 +1,6 @@
 // Ruang admin di /admin. Butuh database D1 bernama DB dan rahasia
 // ADMIN_PASSWORD (paling sedikit 12 huruf) di pengaturan Cloudflare Pages.
-import { BAGIAN, KUKI, bacaTersembunyi, bacaToken, hapusLama, siap, siapkanTabel, sidik, sudahMasuk } from './_bersama.js';
+import { BAGIAN, KUKI, bacaTersembunyi, bacaToken, hapusLama, kurang, siap, siapkanTabel, sidik, sudahMasuk } from './_bersama.js';
 
 const HARI = 24 * 60 * 60 * 1000;
 const WIB = 7 * 60 * 60 * 1000;
@@ -132,7 +132,9 @@ async function masuk(request, env, sandi) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!siap(env)) return halaman('<main class="masuk"><h1 class="logo">farrel.</h1><p class="abu">Ruang admin belum diatur. Langkahnya ada di README.</p></main>', 503);
+  if (!siap(env)) return halaman('<main class="masuk"><h1 class="logo">farrel.</h1><p class="abu">Ruang admin belum diatur.</p>' +
+    kurang(env).map((k) => '<p class="pesan">' + aman(k) + '</p>').join('') +
+    '<p class="pesan abu">Setelah diperbaiki di Cloudflare, situs perlu diterbitkan ulang.</p></main>', 503);
   await siapkanTabel(env.DB);
   if (!await sudahMasuk(request, env)) return layarMasuk();
   const cari = new URL(request.url).searchParams;
