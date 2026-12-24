@@ -46,9 +46,16 @@ export async function sidik(rahasia, teks) {
   return Array.from(hasil, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function siap(env) {
-  return Boolean(env.DB && env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length >= 12);
+// Pengaturan Cloudflare yang masih kurang; kosong berarti ruang admin siap.
+export function kurang(env) {
+  const daftar = [];
+  if (!env.DB) daftar.push('Database DB belum terhubung.');
+  if (!env.ADMIN_PASSWORD) daftar.push('ADMIN_PASSWORD belum ada.');
+  else if (env.ADMIN_PASSWORD.length < 12) daftar.push('ADMIN_PASSWORD kurang dari 12 karakter.');
+  return daftar;
 }
+
+export const siap = (env) => kurang(env).length === 0;
 
 export function bacaToken(request) {
   const cocok = (request.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-admin=([0-9a-f]{64})(?:;|$)/);
