@@ -15,9 +15,25 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: ikon di tab browser dan layar utama HP
 - `assets/berkas.js`: membuka gambar dokumen di portofolio
 - `_redirects`: mengalihkan folder rancangan ke beranda supaya tidak tampil di situs
+- `functions/`: ruang admin (`/admin`), pencatatan kunjungan, dan penyembunyian laman
+- `_routes.json`: berkas yang tidak perlu melewati fungsi
 - `design/`: rancangan asli
 
 Naskah untuk voice over ada di `<script id="narasi">` di bagian bawah tiap halaman kisah. Kalau teks kisah berubah, ubah juga bagian itu.
+
+## Mengaktifkan ruang admin
+
+Sebelum langkah ini selesai, situs tampil biasa dan `/admin` belum bisa dipakai.
+
+1. Di dashboard Cloudflare, buat database **D1**, misalnya bernama `laman-farrel`.
+2. Buka proyek Pages `farrel`, lalu **Settings** > **Bindings**. Tambahkan **D1 database** dengan nama variabel `DB` dan pilih database tadi.
+3. Di **Settings** > **Variables and Secrets**, tambahkan `ADMIN_PASSWORD` dengan jenis **Secret**. Isinya kata sandi paling sedikit 12 huruf. Jangan pernah menulisnya di repo ini.
+4. Buka **Deployments**, lalu pilih **Retry deployment** pada deployment terbaru.
+5. Buka `/admin` dan masuk. Tabelnya dibuat otomatis, dan pencatatan dimulai saat itu.
+
+Mengganti `ADMIN_PASSWORD` mengakhiri semua sesi yang masih masuk. Alamat IP pengunjung tidak disimpan, dan catatan dihapus setelah 90 hari. Laman yang dimatikan tetap terbaca di repo ini selama repo publik.
+
+Bagian baru bisa diberi sakelar dengan menambahkan `data-bagian="nama"` di HTML dan namanya di `functions/_bersama.js`.
 
 ## Mengganti playlist
 

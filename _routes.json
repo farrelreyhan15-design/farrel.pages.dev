@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/assets/style.css", "/assets/admin.css", "/assets/main.js", "/assets/playlist.js", "/assets/navigasi.js", "/assets/berkas.js", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png"]
+}
