@@ -11,6 +11,7 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `assets/main.js`: tombol "Dengarkan kisah ini"
 - `assets/playlist.js`: pemutar playlist YouTube di beranda
 - `assets/navigasi.js`: berpindah halaman tanpa memutus lagu yang sedang diputar
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: ikon di tab browser dan layar utama HP
 - `_redirects`: mengalihkan folder rancangan ke beranda supaya tidak tampil di situs
 - `design/`: rancangan asli
 
