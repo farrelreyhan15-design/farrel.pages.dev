@@ -23,6 +23,41 @@ export async function siapkanTabel(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS sesi (token TEXT PRIMARY KEY, habis INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS percobaan (asal TEXT NOT NULL, waktu INTEGER NOT NULL)'),
   ]);
+
+  // Kolom yang ditambahkan belakangan, untuk database yang sudah telanjur ada.
+  const { results } = await db.prepare("SELECT name FROM pragma_table_info('kunjungan')").all();
+  const ada = results.map((r) => r.name);
+  if (ada.includes('jaringan') && ada.includes('robot')) return;
+  try {
+    await db.batch([
+      db.prepare('ALTER TABLE kunjungan ADD COLUMN jaringan TEXT'),
+      db.prepare('ALTER TABLE kunjungan ADD COLUMN robot INTEGER NOT NULL DEFAULT 0'),
+      // Kota pusat data Amazon; kunjungan lama tidak punya nama jaringan.
+      db.prepare("UPDATE kunjungan SET robot = 1 WHERE lokasi LIKE 'Boardman,%'"),
+    ]);
+  } catch (e) {
+    if (!/duplicate column/i.test(e.message)) throw e; // permintaan lain sudah menambahkannya
+  }
+}
+
+/* ---------- Jaringan pengunjung ---------- */
+
+const PENYEDIA = [
+  [/telekomunikasi selular|telkomsel/i, 'Telkomsel'], [/telekomunikasi indonesia|telkom indonesia|telkomnet/i, 'Telkom Indonesia'],
+  [/indosat/i, 'Indosat'], [/xl axiata|xlsmart|excelcom/i, 'XL'], [/hutchison/i, 'Tri'], [/smartfren/i, 'Smartfren'],
+  [/biznet/i, 'Biznet'], [/link ?net|first ?media/i, 'First Media'], [/amazon|\baws\b/i, 'Amazon'], [/google/i, 'Google'],
+  [/microsoft/i, 'Microsoft'], [/facebook|meta platforms/i, 'Meta'],
+];
+
+// Cloudflare, Fastly, dan Akamai Technologies sengaja tidak termasuk, karena
+// pengguna iPhone dengan iCloud Private Relay datang dari sana.
+const PUSAT_DATA = /amazon|\baws\b|google|microsoft|facebook|meta platforms|digital ?ocean|\bovh|hetzner|linode|akamai connected cloud|oracle|vultr|choopa|constant company|alibaba|tencent|contabo|leaseweb|m247|datacamp|scaleway|ionos|hostinger|hosting|data ?cent(er|re)|\bcloud(?!flare)/i;
+
+export function jaringan(organisasi) {
+  const nama = String(organisasi || '').trim();
+  if (!nama) return { nama: null, robot: 0 };
+  const dikenal = PENYEDIA.find(([pola]) => pola.test(nama));
+  return { nama: dikenal ? dikenal[1] : nama.slice(0, 60), robot: PUSAT_DATA.test(nama) ? 1 : 0 };
 }
 
 export function hapusLama(db) {

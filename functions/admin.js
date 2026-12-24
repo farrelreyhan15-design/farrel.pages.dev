@@ -62,15 +62,18 @@ function tulisWaktu(waktu) {
 
 function daftar(baris) {
   if (!baris.length) return '<p class="abu garis">Belum ada kunjungan yang tercatat.</p>';
-  return '<table><thead><tr><th>Waktu</th><th>Laman dibuka</th><th>Perkiraan lokasi</th><th>Perangkat dan asal</th></tr></thead><tbody>' +
-    baris.map((b) => '<tr><td>' + tulisWaktu(b.waktu) + '</td><td>' + aman(b.laman) + '</td><td>' + aman(b.lokasi) +
-      '</td><td>' + aman(b.perangkat) + ' · ' + aman(b.asal) + '</td></tr>').join('') + '</tbody></table>';
+  return '<table><thead><tr><th>Waktu</th><th>Laman dibuka</th><th>Lokasi dan jaringan</th><th>Perangkat dan asal</th></tr></thead><tbody>' +
+    baris.map((b) => (b.robot ? '<tr class="redup">' : '<tr>') + '<td>' + tulisWaktu(b.waktu) + '</td><td>' + aman(b.laman) +
+      (b.robot ? '<span class="robot">Robot?</span>' : '') + '</td><td>' + aman(b.lokasi) +
+      (b.jaringan ? '<span class="jaringan">' + aman(b.jaringan) + '</span>' : '') + '</td><td>' + aman(b.perangkat) + ' · ' + aman(b.asal) + '</td></tr>').join('') + '</tbody></table>';
 }
+
+const angka = (banyak, nama, robot) => `<div><b>${banyak}</b><span>${nama}</span>` + (robot ? `<small>${robot} kemungkinan robot</small>` : '') + '</div>';
 
 const kepala = '<header><div><a class="logo" href="/admin">farrel.</a> <span class="abu">Ruang admin</span></div>' +
   '<form method="post" action="/admin"><input type="hidden" name="aksi" value="keluar"><button class="garisan">Keluar</button></form></header>';
 
-const ambil = (db, banyak, lewati) => db.prepare('SELECT waktu, laman, lokasi, perangkat, asal FROM kunjungan ORDER BY waktu DESC, id DESC LIMIT ? OFFSET ?').bind(banyak, lewati);
+const ambil = (db, banyak, lewati) => db.prepare('SELECT waktu, laman, lokasi, perangkat, asal, jaringan, robot FROM kunjungan ORDER BY waktu DESC, id DESC LIMIT ? OFFSET ?').bind(banyak, lewati);
 
 async function semua(db, nomor) {
   const total = (await db.prepare('SELECT COUNT(*) AS n FROM kunjungan').first()).n;
@@ -88,17 +91,18 @@ async function utama(db, tersimpan) {
   const awal = awalHari();
   const [, hitung, baris] = await db.batch([
     hapusLama(db),
-    db.prepare('SELECT COUNT(*) AS semua, COALESCE(SUM(waktu >= ?), 0) AS hari, COALESCE(SUM(waktu >= ?), 0) AS minggu, COALESCE(SUM(waktu >= ?), 0) AS bulan FROM kunjungan')
+    db.prepare('SELECT COUNT(*) AS semua, COALESCE(SUM(waktu >= ?1), 0) AS hari, COALESCE(SUM(waktu >= ?2), 0) AS minggu, COALESCE(SUM(waktu >= ?3), 0) AS bulan, ' +
+      'COALESCE(SUM(robot AND waktu >= ?1), 0) AS robotHari, COALESCE(SUM(robot AND waktu >= ?2), 0) AS robotMinggu, COALESCE(SUM(robot AND waktu >= ?3), 0) AS robotBulan FROM kunjungan')
       .bind(awal, awal - 6 * HARI, awal - 29 * HARI),
     ambil(db, 10, 0),
   ]);
   const n = hitung.results[0];
   const mati = await bacaTersembunyi(db);
   return halaman('<div class="lebar">' + kepala + '<main class="dua"><section><h1>Pengunjung</h1><div class="angka">' +
-    `<div><b>${n.hari}</b><span>hari ini</span></div><div><b>${n.minggu}</b><span>7 hari terakhir</span></div><div><b>${n.bulan}</b><span>30 hari terakhir</span></div></div>` +
+    angka(n.hari, 'hari ini', n.robotHari) + angka(n.minggu, '7 hari terakhir', n.robotMinggu) + angka(n.bulan, '30 hari terakhir', n.robotBulan) + '</div>' +
     daftar(baris.results) +
     (n.semua > baris.results.length ? `<p class="abu">Menampilkan ${baris.results.length} dari ${n.semua} · <a href="/admin?semua=1">Lihat semua</a></p>` : '') +
-    '<p class="abu">Dihitung tiap kali laman dibuka, jadi satu orang bisa tercatat beberapa kali. Kunjungan Anda tidak dicatat selama Anda masuk di sini.</p>' +
+    '<p class="abu">Dihitung tiap kali laman dibuka, jadi satu orang bisa tercatat beberapa kali. Tanda "Robot?" adalah perkiraan dari jaringannya. Kunjungan Anda tidak dicatat selama Anda masuk di sini.</p>' +
     '</section><section><h1>Yang ditampilkan</h1><form method="post" action="/admin"><input type="hidden" name="aksi" value="simpan">' +
     BAGIAN.map((b) => `<label class="sakelar${b.sub ? ' sub' : ''}"><span>${aman(b.nama)}</span><input type="checkbox" name="${b.kunci}"${mati.has(b.kunci) ? '' : ' checked'}></label>`).join('') +
     '<button class="utama">Simpan perubahan</button>' +

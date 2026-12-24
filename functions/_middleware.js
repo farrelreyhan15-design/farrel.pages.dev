@@ -1,11 +1,11 @@
 // Berjalan sebelum setiap laman: menyembunyikan bagian yang dimatikan di
 // ruang admin dan mencatat kunjungan. Tanpa database, situs tampil biasa.
-import { KISAH, bacaTersembunyi, bacaToken, hapusLama, sudahMasuk } from './_bersama.js';
+import { KISAH, bacaTersembunyi, bacaToken, hapusLama, jaringan, siapkanTabel, sudahMasuk } from './_bersama.js';
 
 const NAMA = { beranda: 'Beranda', portofolio: 'Portofolio' };
 KISAH.forEach((k, i) => { NAMA[k] = 'Kisah ' + (i + 1); });
 
-const PRIVASI = '<p class="privasi">Laman ini mencatat waktu kunjungan, laman yang dibuka, perkiraan kota, jenis perangkat, dan asal tautan. ' +
+const PRIVASI = '<p class="privasi">Laman ini mencatat waktu kunjungan, laman yang dibuka, perkiraan kota, nama penyedia internet, jenis perangkat, dan asal tautan. ' +
   'Alamat IP tidak disimpan, dan catatan dihapus setelah 90 hari.</p>';
 
 function rapikan(path) {
@@ -95,11 +95,19 @@ function lokasi(cf) {
 async function catat(request, env, url, laman) {
   try {
     if (bacaToken(request) && await sudahMasuk(request, env)) return; // kunjungan Anda sendiri
-    await env.DB.batch([
-      env.DB.prepare('INSERT INTO kunjungan (waktu, laman, lokasi, perangkat, asal) VALUES (?, ?, ?, ?, ?)')
-        .bind(Date.now(), NAMA[laman], lokasi(request.cf), perangkat(request.headers.get('user-agent') || ''), asal(request, url)),
+    const { nama, robot } = jaringan(request.cf && request.cf.asOrganization);
+    const simpan = () => env.DB.batch([
+      env.DB.prepare('INSERT INTO kunjungan (waktu, laman, lokasi, perangkat, asal, jaringan, robot) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(Date.now(), NAMA[laman], lokasi(request.cf), perangkat(request.headers.get('user-agent') || ''), asal(request, url), nama, robot),
       hapusLama(env.DB),
     ]);
+    try {
+      await simpan();
+    } catch (e) {
+      if (!/no column/i.test(e.message)) throw e;
+      await siapkanTabel(env.DB); // tabel dari versi sebelumnya
+      await simpan();
+    }
   } catch (e) {
     console.error('Kunjungan tidak tercatat:', e.message);
   }
