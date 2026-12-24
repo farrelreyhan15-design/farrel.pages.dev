@@ -42,6 +42,7 @@ Lalu buka http://localhost:8000.
 ## Yang masih perlu diisi
 
 - Playlist "Teman menulis" dan "Malam yang panjang" di `index.html`
-- Gambar proyek dan ringkasan sertifikasi BNSP di `portofolio.html`
+- Gambar proyek di `portofolio.html`
+- Status sertifikat BNSP di `portofolio.html` (bagian `id="sertifikasi"`), setelah sertifikatnya terbit
 - Judul Bagian 7 di `kisah/6.html`
 - Tombol unduh CV, setelah file PDF-nya tersedia
