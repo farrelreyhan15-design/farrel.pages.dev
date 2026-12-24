@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<dialog class="pembuka" id="pembuka" aria-label="Selamat datang">
+<dialog data-bagian="pembuka" class="pembuka" id="pembuka" aria-label="Selamat datang">
 <form method="dialog" class="pembuka-isi" tabindex="-1" autofocus>
 <p class="pembuka-logo">farrel<span class="titik">.</span></p>
 <p class="pembuka-tagline">Men With His Black</p>
@@ -61,7 +61,7 @@
 </div>
 </section>
 
-<section class="bagian">
+<section data-bagian="kisah1" class="bagian">
 <a href="kisah/1.html" class="pilihan">
 <div aria-hidden="true" class="pilihan-gambar">
 <div style="position: absolute; left: 0; top: 30px; width: 140px; height: 140px; border-radius: 999px; background: #E5E5E5"></div>
@@ -77,14 +77,14 @@
 </a>
 </section>
 
-<section id="tulisan" class="bagian">
+<section id="tulisan" data-bagian="tulisan" class="bagian">
 <div class="judul-baris">
 <h2 class="judul-tulisan">Tulisan</h2>
 <a href="#tulisan" class="tautan-semua">Lihat semua tulisan →</a>
 </div>
 <div role="list" aria-label="Kategori tulisan" class="kategori">
 <span role="listitem" class="kategori-item">Puisi <span class="kategori-jumlah">0</span></span>
-<span role="listitem" class="kategori-item">Karya tulis <span class="kategori-jumlah">6</span></span>
+<span role="listitem" class="kategori-item">Karya tulis <span class="kategori-jumlah" data-jumlah-kisah>6</span></span>
 <span role="listitem" class="kategori-item">Narasi pribadi <span class="kategori-jumlah">0</span></span>
 <span role="listitem" class="kategori-item">Narasi logika <span class="kategori-jumlah">0</span></span>
 <span role="listitem" class="kategori-item">Review buku <span class="kategori-jumlah">0</span></span>
@@ -130,7 +130,7 @@
 </div>
 </section>
 
-<section id="playlist" class="playlist">
+<section id="playlist" data-bagian="playlist" class="playlist">
 <div class="playlist-isi">
 <div class="playlist-info">
 <h2 class="playlist-judul">Playlist</h2>
@@ -259,7 +259,7 @@
 </div>
 </section>
 
-<section class="bagian-ajakan">
+<section data-bagian="portofolio" class="bagian-ajakan">
 <a href="portofolio.html" class="ajakan">
 <div class="ajakan-isi">
 <div class="ajakan-judul">Mencari sisi seriusku?</div>
