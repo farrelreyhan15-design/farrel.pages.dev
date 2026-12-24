@@ -8,7 +8,7 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `portofolio.html`: portofolio
 - `kisah/1.html` sampai `kisah/6.html`: enam bagian kisah
 - `assets/style.css`: gaya semua halaman
-- `assets/main.js`: tombol "Dengarkan kisah ini"
+- `assets/main.js`: tombol "Dengarkan kisah ini", untuk sementara menampilkan "Dalam pengembangan" sampai voice over dibuat
 - `assets/playlist.js`: pemutar playlist YouTube di beranda
 - Layar pembuka di `index.html` (`#pembuka`): muncul sekali tiap kunjungan, dengan pilihan masuk dengan atau tanpa musik
 - `assets/navigasi.js`: berpindah halaman tanpa memutus lagu yang sedang diputar
@@ -17,7 +17,7 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `_redirects`: mengalihkan folder rancangan ke beranda supaya tidak tampil di situs
 - `design/`: rancangan asli
 
-Teks yang dibacakan tombol "Dengarkan" ada di `<script id="narasi">` di bagian bawah tiap halaman kisah. Kalau teks kisah berubah, ubah juga bagian itu.
+Naskah untuk voice over ada di `<script id="narasi">` di bagian bawah tiap halaman kisah. Kalau teks kisah berubah, ubah juga bagian itu.
 
 ## Mengganti playlist
 
