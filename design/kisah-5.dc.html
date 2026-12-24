@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kekaguman yang Sunyi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0A}
+a{color:#F5F5F5;text-decoration:none}a:hover{color:#A3A3A3}
+.st p{margin:0 0 30px}
+.mvsec{position:relative;overflow:clip;margin-top:-190px;padding-top:190px;pointer-events:none;view-timeline-name:--sec}
+.mvsec>article,.mvsec>section{pointer-events:auto}
+.mvlay{position:sticky;top:0;height:min(100vh,1100px);margin-bottom:calc(-1 * min(100vh,1100px));pointer-events:none}
+.mvclip{position:absolute;left:0;right:0;top:0;height:80%;overflow:hidden}
+.hz{position:absolute;left:0;right:0;top:80%;height:1px;background:linear-gradient(to right,rgba(90,90,90,0),#5A5A5A 15%,rgba(90,90,90,.15) 40%,rgba(90,90,90,.15) 60%,#5A5A5A 85%,rgba(90,90,90,0))}
+.mv-sun{position:absolute;left:calc(50% - 560px);top:calc(80% - 75px)}
+.mv-moon{position:absolute;right:calc(50% - 560px);top:12%}
+.mv-sun svg,.mv-moon svg{display:block}
+.mv-sun svg{opacity:.35;filter:brightness(.75)}
+.mv-moon svg{filter:brightness(1.35) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45))}
+.mv-star{position:absolute;width:3px;height:3px;border-radius:999px;background:#A3A3A3;opacity:.8}
+.sr1,.sr2{transform-origin:60px 60px}
+@keyframes srSpin{to{transform:rotate(360deg)}}
+@keyframes srSpinB{to{transform:rotate(-360deg)}}
+@keyframes srPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.sr1{animation:srSpin 18s linear infinite}
+.sr2{animation:srSpinB 26s linear infinite,srPulse 3.5s ease-in-out infinite}
+@keyframes sunDim{0%,25%{opacity:1;filter:none}100%{opacity:.35;filter:brightness(.75)}}
+@keyframes moonGlow{0%,25%{filter:brightness(.7)}100%{filter:brightness(1.35) drop-shadow(0 0 22px rgba(255, 255, 255, 0.45))}}
+@keyframes starIn{0%,35%{opacity:0}60%,100%{opacity:.8}}
+@keyframes mvSun{0%{top:6%;transform:translateX(0) rotate(0deg)}40%{transform:translateX(50px) rotate(150deg)}75%{transform:translateX(-20px) rotate(270deg)}100%{top:calc(80% - 75px);transform:translateX(0) rotate(360deg)}}
+@keyframes mvMoon{0%{top:34%;transform:translateX(0) rotate(0deg)}40%{transform:translateX(-50px) rotate(-120deg)}75%{transform:translateX(20px) rotate(-220deg)}100%{top:12%;transform:translateX(0) rotate(-300deg)}}
+
+@supports (animation-timeline: view()){
+.mv-sun,.mv-moon,.mv-star,.mv-sun svg,.mv-moon svg{animation-duration:1ms;animation-timing-function:linear;animation-fill-mode:both;animation-timeline:--sec;animation-range:contain 0% contain 100%}
+.mv-sun{animation-name:mvSun}.mv-moon{animation-name:mvMoon}.mv-star{animation-name:starIn}
+.mv-sun svg{animation-name:sunDim}.mv-moon svg{animation-name:moonGlow}
+
+}
+@media (max-width:1100px){.mv-sun,.mv-moon,.mv-star{opacity:.22}.mv-sun{left:8px}.mv-moon{right:8px}}
+@media (prefers-reduced-motion: reduce){.mv-sun,.mv-moon,.mv-star,.mv-sun svg,.mv-moon svg,.sr1,.sr2,.ph{animation:none}}
+@media (max-width:640px){
+header{padding:16px 20px!important;gap:10px 16px!important}
+header nav{gap:4px 14px!important;font-size:13px!important}
+header span[style*="0.18em"]{font-size:9px!important;letter-spacing:.14em!important}
+h1{font-size:30px!important;line-height:1.12!important;letter-spacing:-0.01em!important}
+h2{font-size:24px!important}
+h3{font-size:18px!important}
+[style*="font-size: 56px"],[style*="font-size: 52px"]{font-size:30px!important}
+[style*="font-size: 44px"]{font-size:26px!important}
+[style*="font-size: 36px"]{font-size:24px!important}
+[style*="font-size: 30px"],[style*="font-size: 28px"]{font-size:21px!important}
+[style*="font-size: 27px"]{font-size:19px!important}
+[style*="font-size: 24px"]{font-size:18px!important}
+[style*="font-size: 22px"],[style*="font-size: 21px"]{font-size:17px!important}
+[style*="font-size: 19px"],[style*="font-size: 18px"]{font-size:16px!important}
+[style*="font-size: 17px"]{font-size:15px!important}
+section,footer>div,article{padding-left:20px!important;padding-right:20px!important}
+section[style*="padding: 96px"],section[style*="padding: 88px"],section[style*="padding: 72px"],section[style*="padding: 56px"],section>div[style*="padding: 88px"]{padding-top:44px!important;padding-bottom:44px!important}
+section[style*="padding: 24px 32px 96px"],section[style*="padding: 24px 32px 72px"]{padding-bottom:44px!important}
+section[style*="padding: 0 32px 96px"]{padding-bottom:44px!important}
+[style*="padding: 48px;"]{padding:24px!important;gap:20px!important}
+[style*="padding: 40px;"]{padding:24px!important}
+[style*="padding: 28px;"]{padding:20px!important}
+[style*="flex: 0 0 200px"]{flex-basis:120px!important;height:120px!important;transform:scale(.6);transform-origin:left center}
+[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+[style*="flex: 999 1"]{flex-basis:100%!important}
+[style*="gap: 48px"]{gap:24px!important}
+[data-picture-slot][style*="max-width: 340px"]{max-width:220px!important}
+.st{font-size:17px!important;line-height:1.7!important}
+.st p{margin:0 0 22px!important}
+.st p{text-wrap:pretty}
+}
+@media (max-width:640px){.mv-sun svg,.mv-moon svg{width:60px!important;height:60px!important}.mv-sun{left:2px!important}.mv-moon{right:2px!important}.mv-sun,.mv-moon,.mv-star{opacity:.35!important}.mvsec{margin-top:-120px!important;padding-top:120px!important}}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #F5F5F5; background: #0A0A0A; min-height: 100vh">
+
+<header style="max-width: 1200px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap">
+<a href="Main.dc.html" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px">farrel<span style="color: #F5F5F5">.</span></a>
+<span style="font-size: 12px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8A8A">Men With His Black</span>
+</div>
+<nav aria-label="Menu utama" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html#tulisan">Tulisan</a>
+<a href="Main.dc.html#playlist">Playlist</a>
+<a href="Portofolio.dc.html">Portofolio</a>
+<a href="Main.dc.html#tentang">Tentang</a>
+</nav>
+</header>
+
+<section style="max-width: 720px; margin: 0 auto; padding: 48px 32px 0; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div aria-hidden="true" style="width: 220px; height: 150px; position: relative; margin-bottom: 36px">
+<div style="position: absolute; left: 50px; top: 15px; width: 120px; height: 120px; border-radius: 999px; background: #E7E2D6; box-shadow: 0 0 40px 6px rgba(231, 226, 214, 0.18)"></div>
+<div style="position: absolute; left: 80px; top: 5px; width: 120px; height: 120px; border-radius: 999px; background: #0A0A0A"></div>
+<div style="position: absolute; left: 190px; top: 30px; width: 4px; height: 4px; border-radius: 999px; background: #D9D9D9"></div>
+<div style="position: absolute; left: 16px; top: 110px; width: 3px; height: 3px; border-radius: 999px; background: #A3A3A3"></div>
+<div style="position: absolute; left: 200px; top: 120px; width: 3px; height: 3px; border-radius: 999px; background: #A3A3A3"></div>
+</div>
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #8A8A8A">Seri Bulan dan Matahari · Bagian 5</span>
+<h1 style="margin: 16px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; line-height: 1.05; letter-spacing: -0.02em">Kekaguman yang Sunyi</h1>
+<p style="margin: 14px 0 0; font-size: 15px; color: #8A8A8A">Oleh Farrel · ± 4 menit</p>
+
+<div style="margin-top: 36px; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 18px; padding: 16px 20px; background: #141414; border: 1px solid #262626; border-radius: 999px; text-align: left">
+<button onClick="{{toggle}}" aria-label="{{btnLabel}}" style="width: 52px; height: 52px; flex: none; border-radius: 999px; border: none; background: #F5F5F5; color: #0A0A0A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" fill="currentColor"></rect><rect x="11" y="2" width="4" height="14" fill="currentColor"></rect></svg>
+</sc-if>
+<sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13l10-6.5z" fill="currentColor"></path></svg>
+</sc-if>
+</button>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 16px; font-weight: 600">{{status}}</div>
+<div style="font-size: 13px; color: #8A8A8A; margin-top: 2px">Dibacakan untukmu · tekan untuk mendengarkan</div>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 3px; align-items: center; height: 28px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="12">
+<span style="width: 3px; height: {{b.h}}; border-radius: 2px; background: {{b.c}}"></span>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="mvsec">
+<div class="mvlay" aria-hidden="true">
+<span class="hz"></span>
+<span class="mv-star" style="left: calc(50% - 520px); top: 14%"></span><span class="mv-star" style="left: calc(50% - 430px); top: 30%"></span><span class="mv-star" style="left: calc(50% + 440px); top: 26%"></span><span class="mv-star" style="left: calc(50% + 520px); top: 48%"></span><span class="mv-star" style="left: calc(50% - 480px); top: 58%"></span><span class="mv-star" style="left: calc(50% + 470px); top: 8%"></span>
+<div class="mvclip"><div class="mv-sun"><svg width="150" height="150" viewBox="-10 -10 140 140"><g class="sr1" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M110.0 60.0 Q119.6 52.8 120.8 80.1"></path><path d="M100.5 89.4 Q112.4 89.2 97.3 112.0"></path><path d="M75.5 107.6 Q85.2 114.4 59.6 124.0"></path><path d="M44.5 107.6 Q48.4 118.9 22.1 111.6"></path><path d="M19.5 89.4 Q16.0 100.8 -1.0 79.4"></path><path d="M10.0 60.0 Q0.4 67.2 -0.8 39.9"></path><path d="M19.5 30.6 Q7.6 30.8 22.7 8.0"></path><path d="M44.5 12.4 Q34.8 5.6 60.4 -4.0"></path><path d="M75.5 12.4 Q71.6 1.1 97.9 8.4"></path><path d="M100.5 30.6 Q104.0 19.2 121.0 40.6"></path></g><g class="sr2" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.6" stroke-linecap="round"><path d="M106.6 75.1 Q112.3 73.6 109.1 89.0"></path><path d="M88.8 99.6 Q94.3 101.7 82.6 112.3"></path><path d="M60.0 109.0 Q63.2 113.9 47.6 115.6"></path><path d="M31.2 99.6 Q30.9 105.5 17.2 97.7"></path><path d="M13.4 75.1 Q9.7 79.7 3.3 65.4"></path><path d="M13.4 44.9 Q7.7 46.4 10.9 31.0"></path><path d="M31.2 20.4 Q25.7 18.3 37.4 7.7"></path><path d="M60.0 11.0 Q56.8 6.1 72.4 4.4"></path><path d="M88.8 20.4 Q89.1 14.5 102.8 22.3"></path><path d="M106.6 44.9 Q110.3 40.3 116.7 54.6"></path></g><circle cx="60" cy="60" r="46" fill="rgba(255, 255, 255, 0.07)"></circle><circle cx="60" cy="60" r="43" fill="#F7F7F7"></circle><circle cx="46" cy="47" r="6" fill="#E4E4E4"></circle><circle cx="71" cy="41" r="3.5" fill="#E4E4E4"></circle><circle cx="65" cy="72" r="8" fill="#EAEAEA"></circle><circle cx="40" cy="70" r="3" fill="#E4E4E4"></circle><circle cx="81" cy="62" r="3.5" fill="#E4E4E4"></circle></svg></div></div>
+<div class="mv-moon"><svg width="110" height="110" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#B5B5B5"></circle><circle cx="44" cy="44" r="9" fill="#8A8A8A"></circle><circle cx="72" cy="38" r="5" fill="#8A8A8A"></circle><circle cx="66" cy="72" r="11" fill="#8A8A8A"></circle><circle cx="38" cy="74" r="5" fill="#8A8A8A"></circle><circle cx="82" cy="60" r="4" fill="#8A8A8A"></circle></svg></div>
+</div>
+<article class="st" style="position: relative; max-width: 780px; margin: 0 auto; padding: 64px 32px 32px; font-family: Newsreader, Georgia, serif; font-size: 23px; line-height: 1.7; color: #E5E5E5; text-align: center">
+<p>Bulan mengagumi Matahari dengan cara yang sunyi.<br>Ia tidak pernah mengatakannya dengan lantang seperti ombak memuji pantai,<br>atau seperti bintang-bintang yang selalu menyebut nama cahaya.<br>Bulan memilih diam,<br>karena ia tahu dirinya hanya bisa hadir setelah Matahari pergi.</p>
+<p>Namun setiap senja,<br>Bulan selalu menunggu.<br>Ia muncul perlahan dari balik langit yang gelap,<br>memandangi sisa warna emas yang ditinggalkan Matahari di cakrawala.</p>
+<p>Bagi dunia, itu hanya senja.<br>Tetapi bagi Bulan,<br><span style="font-style: italic; color: #F5F5F5">itu adalah surat cinta yang ditulis dengan cahaya.</span></p>
+<p>Bulan kagum pada keberanian Matahari.<br>Pada caranya tetap terbit<br>meski berkali-kali terbakar oleh tugasnya sendiri.<br>Pada caranya menghangatkan dunia<br>tanpa pernah meminta dipahami.</p>
+<p><span style="font-style: italic; color: #F5F5F5">“Bagaimana kau bisa seterang itu?”</span><br><span style="font-style: normal; color: #A3A3A3">pernah Bulan bertanya.</span></p>
+<p><span style="font-style: normal; color: #A3A3A3">Matahari tertawa kecil.</span><br><span style="font-style: italic; color: #F5F5F5">“Karena aku tidak punya pilihan selain bersinar.”</span></p>
+<p>Jawaban itu membuat Bulan sedih.<br>Sebab ia tahu,<br>di balik cahaya paling terang<br>sering tersembunyi kesepian yang paling dalam.</p>
+<p>Sejak saat itu, Bulan mulai melakukan hal-hal kecil yang tak pernah disadari dunia.<br>Ia menjaga malam agar Matahari bisa beristirahat.<br>Ia menemani para manusia yang menangis diam-diam dalam gelap.<br>Ia memantulkan cahaya Matahari ke bumi,<br>agar dunia tidak sepenuhnya kehilangan hangatnya.</p>
+<p>Dan diam-diam,<br>itulah cara Bulan mencintai.<br>Bukan menjadi pusat langit,<br>melainkan menjadi alasan cahaya Matahari tetap hidup bahkan di malam hari.</p>
+<p>Kadang Bulan merasa dirinya tak lebih dari bayangan.<br>Karena seluruh cahayanya berasal dari Matahari.</p>
+<p><span style="font-style: normal; color: #A3A3A3">Namun bintang-bintang pernah berkata padanya:</span><br><span style="font-style: italic; color: #F5F5F5">“Jangan sedih hanya karena cahayamu berasal dari orang lain.<br>Sebab tidak semua orang mampu mengubah cahaya yang diterimanya<br>menjadi sesuatu yang begitu lembut dan indah.”</span></p>
+<p>Malam itu Bulan tersenyum.<br>Untuk pertama kalinya,<br>ia sadar bahwa mengagumi seseorang<br>tidak selalu membuat kita kehilangan diri.</p>
+<p style="font-size: 27px; color: #F5F5F5">Kadang justru dari kekaguman itu,<br>kita menemukan cara terbaik untuk bersinar sebagai diri sendiri.</p>
+<div aria-hidden="true" style="margin: 8px auto 0; width: 48px; height: 1px; background: #333333"></div>
+</article>
+<section style="position: relative; max-width: 720px; margin: 0 auto; padding: 40px 32px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<a href="Kisah4.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 24px; background: #141414; border: 1px solid #262626; border-radius: 16px">
+<span style="font-size: 13px; color: #8A8A8A">← Bagian 4</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700">Matahari yang Tak Pernah Redup</span>
+</a>
+<a href="Kisah6.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 24px; background: #141414; border: 1px solid #262626; border-radius: 16px; text-align: right">
+<span style="font-size: 13px; color: #8A8A8A">Bagian 6 →</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700">Kekaguman yang Bersinar</span>
+</a>
+</section>
+</section>
+
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3150}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { playing: false }; }
+  componentWillUnmount() { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  toggle() {
+    let synth = null;
+    try { synth = window.speechSynthesis; } catch (e) {}
+    if (this.state.playing) {
+      try { synth && synth.cancel(); } catch (e) {}
+      this.setState({ playing: false });
+      return;
+    }
+    if (synth) {
+      try {
+        const text = 'Kekaguman yang Sunyi. Bulan mengagumi Matahari dengan cara yang sunyi. Ia tidak pernah mengatakannya dengan lantang seperti ombak memuji pantai, atau seperti bintang-bintang yang selalu menyebut nama cahaya. Bulan memilih diam, karena ia tahu dirinya hanya bisa hadir setelah Matahari pergi. Namun setiap senja, Bulan selalu menunggu. Ia muncul perlahan dari balik langit yang gelap, memandangi sisa warna emas yang ditinggalkan Matahari di cakrawala. Bagi dunia, itu hanya senja. Tetapi bagi Bulan, itu adalah surat cinta yang ditulis dengan cahaya. Bulan kagum pada keberanian Matahari. Pada caranya tetap terbit meski berkali-kali terbakar oleh tugasnya sendiri. Pada caranya menghangatkan dunia tanpa pernah meminta dipahami. Bagaimana kau bisa seterang itu? pernah Bulan bertanya. Matahari tertawa kecil. Karena aku tidak punya pilihan selain bersinar. Jawaban itu membuat Bulan sedih. Sebab ia tahu, di balik cahaya paling terang sering tersembunyi kesepian yang paling dalam. Sejak saat itu, Bulan mulai melakukan hal-hal kecil yang tak pernah disadari dunia. Ia menjaga malam agar Matahari bisa beristirahat. Ia menemani para manusia yang menangis diam-diam dalam gelap. Ia memantulkan cahaya Matahari ke bumi, agar dunia tidak sepenuhnya kehilangan hangatnya. Dan diam-diam, itulah cara Bulan mencintai. Bukan menjadi pusat langit, melainkan menjadi alasan cahaya Matahari tetap hidup bahkan di malam hari. Kadang Bulan merasa dirinya tak lebih dari bayangan. Karena seluruh cahayanya berasal dari Matahari. Namun bintang-bintang pernah berkata padanya: Jangan sedih hanya karena cahayamu berasal dari orang lain. Sebab tidak semua orang mampu mengubah cahaya yang diterimanya menjadi sesuatu yang begitu lembut dan indah. Malam itu Bulan tersenyum. Untuk pertama kalinya, ia sadar bahwa mengagumi seseorang tidak selalu membuat kita kehilangan diri. Kadang justru dari kekaguman itu, kita menemukan cara terbaik untuk bersinar sebagai diri sendiri.';
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        u.rate = 0.85;
+        u.onend = () => this.setState({ playing: false });
+        synth.cancel();
+        synth.speak(u);
+      } catch (e) {}
+    }
+    this.setState({ playing: true });
+  }
+  renderVals() {
+    const playing = !!this.state.playing;
+    const hs = [10, 18, 26, 14, 22, 8, 20, 28, 12, 18, 24, 10];
+    return {
+      playing,
+      notPlaying: !playing,
+      toggle: () => this.toggle(),
+      btnLabel: playing ? 'Jeda pembacaan' : 'Dengarkan kisah',
+      status: playing ? 'Sedang dibacakan…' : 'Dengarkan kisah ini',
+      bars: hs.map((h) => ({ h: h + 'px', c: playing ? '#F5F5F5' : '#3A3A3A' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
