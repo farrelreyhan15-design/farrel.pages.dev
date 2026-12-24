@@ -15,6 +15,26 @@
 </head>
 <body>
 
+<dialog class="pembuka" id="pembuka" aria-label="Selamat datang">
+<form method="dialog" class="pembuka-isi" tabindex="-1" autofocus>
+<p class="pembuka-logo">farrel<span class="titik">.</span></p>
+<p class="pembuka-tagline">Men With His Black</p>
+<button value="musik" class="pembuka-musik">Masuk dengan musik</button>
+<button value="hening" class="pembuka-hening">Masuk tanpa musik</button>
+</form>
+</dialog>
+<script>
+// Tampil sekali tiap kunjungan, dan dilewati bila tautannya menuju bagian tertentu.
+(function () {
+  var pembuka = document.getElementById('pembuka');
+  try {
+    if (location.hash || sessionStorage.getItem('sudah-masuk')) return;
+    pembuka.addEventListener('close', function () { sessionStorage.setItem('sudah-masuk', '1'); });
+    pembuka.showModal();
+  } catch (e) { /* tanpa penyimpanan atau dialog, langsung ke isi laman */ }
+})();
+</script>
+
 <header class="header">
 <div class="merek">
 <a href="index.html" class="logo">farrel<span class="titik">.</span></a>

@@ -12,6 +12,15 @@
   var layar = null;      // tempat video di beranda, null di halaman lain
   var pengamat = new ResizeObserver(letakkan);
 
+  // Musik dari layar pembuka dimulai di pojok, karena tempat videonya belum
+  // terlihat. Begitu tempat itu tampak di layar, videonya pindah ke sana.
+  var melayang = false;
+  var penglihat = new IntersectionObserver(function (catatan) {
+    if (!catatan[catatan.length - 1].isIntersecting) return;
+    melayang = false;
+    letakkan();
+  }, { threshold: 0.5 });
+
   // API resmi YouTube, dipakai untuk mengetahui lagu yang sedang diputar.
   function muatApi() {
     if (!apiSiap) {
@@ -28,9 +37,10 @@
   // Di beranda pemutar menutupi .pemutar-layar, di halaman lain di pojok.
   function letakkan() {
     if (!pemutar) return;
-    pemutar.classList.toggle('mini', !layar);
+    var mini = !layar || melayang;
+    pemutar.classList.toggle('mini', mini);
     var gaya = pemutar.style;
-    if (!layar) {
+    if (mini) {
       gaya.top = gaya.left = gaya.width = gaya.height = '';
       return;
     }
@@ -108,6 +118,7 @@
   // Menghubungkan bagian playlist di beranda dengan pemutar.
   function siapkan() {
     pengamat.disconnect();
+    penglihat.disconnect();
     layar = document.querySelector('[data-layar]');
     letakkan();
     if (!layar) return;
@@ -152,9 +163,22 @@
     tandai(lagu);
     pengamat.observe(layar);
     pengamat.observe(document.body);
+    penglihat.observe(layar);
     letakkan();
+  }
+
+  function masuk() {
+    if (pembuka.returnValue !== 'musik') return;
+    melayang = true;
+    penglihat.disconnect();
+    penglihat.observe(layar);
+    putar();
   }
 
   siapkan();
   document.addEventListener('halaman:tiba', siapkan);
+
+  var pembuka = document.getElementById('pembuka');
+  if (pembuka && pembuka.open) pembuka.addEventListener('close', masuk);
+  else if (pembuka) masuk(); // tombolnya ditekan sebelum skrip ini siap
 })();
