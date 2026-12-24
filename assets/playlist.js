@@ -1,35 +1,16 @@
-// Pemutar playlist YouTube di beranda. Dimuat hanya setelah tombol putar atau
-// salah satu lagu ditekan; setelah itu lagu berikutnya berjalan otomatis.
+// Pemutar playlist YouTube. Dimuat hanya setelah tombol putar atau salah satu
+// lagu ditekan; setelah itu lagu berikutnya berjalan otomatis. Pemutarnya
+// tetap hidup saat navigasi.js mengganti isi halaman.
 (function () {
   'use strict';
 
-  var layar = document.querySelector('[data-layar]');
-  if (!layar) return;
-
-  var mulai = layar.querySelector('[data-putar-playlist]');
-  var judul = document.querySelector('[data-judul-playlist]');
-  var tautan = document.querySelector('[data-tautan-playlist]');
-  var jumlah = document.querySelector('[data-jumlah-lagu]');
-  var pilihan = Array.from(document.querySelectorAll('button[data-playlist]'));
-  var daftar = Array.from(document.querySelectorAll('[data-lagu]'));
-  var aktif = pilihan.find(function (p) { return p.getAttribute('aria-pressed') === 'true'; });
   var apiSiap = null;
-
-  function tandai(video) {
-    document.querySelectorAll('.lagu').forEach(function (l) {
-      if (l.dataset.video !== video) {
-        l.removeAttribute('aria-current');
-        return;
-      }
-      l.setAttribute('aria-current', 'true');
-      // Gulir daftarnya saja, bukan halamannya, sampai lagu ini terlihat.
-      var kotak = l.closest('.daftar-lagu');
-      var atas = l.parentNode.offsetTop;
-      var bawah = atas + l.offsetHeight;
-      if (atas < kotak.scrollTop) kotak.scrollTop = atas;
-      else if (bawah > kotak.scrollTop + kotak.clientHeight) kotak.scrollTop = bawah - kotak.clientHeight;
-    });
-  }
+  var pemutar = null;    // elemen .pemutar-tetap, ada selama musik diputar
+  var playlist = null;   // ID playlist yang dipilih
+  var lagu = null;       // ID video yang sedang diputar
+  var judulLagu = {};
+  var layar = null;      // tempat video di beranda, null di halaman lain
+  var pengamat = new ResizeObserver(letakkan);
 
   // API resmi YouTube, dipakai untuk mengetahui lagu yang sedang diputar.
   function muatApi() {
@@ -44,16 +25,73 @@
     return apiSiap;
   }
 
+  // Di beranda pemutar menutupi .pemutar-layar, di halaman lain di pojok.
+  function letakkan() {
+    if (!pemutar) return;
+    pemutar.classList.toggle('mini', !layar);
+    var gaya = pemutar.style;
+    if (!layar) {
+      gaya.top = gaya.left = gaya.width = gaya.height = '';
+      return;
+    }
+    var k = layar.getBoundingClientRect();
+    gaya.top = k.top + window.scrollY + 'px';
+    gaya.left = k.left + window.scrollX + 'px';
+    gaya.width = k.width + 'px';
+    gaya.height = k.height + 'px';
+  }
+
+  function tandai(video) {
+    lagu = video || null;
+    if (pemutar) pemutar.querySelector('.pemutar-lagu').textContent = judulLagu[lagu] || 'Sedang diputar';
+    document.querySelectorAll('.lagu').forEach(function (l) {
+      if (l.dataset.video !== lagu) {
+        l.removeAttribute('aria-current');
+        return;
+      }
+      l.setAttribute('aria-current', 'true');
+      // Gulir daftarnya saja, bukan halamannya, sampai lagu ini terlihat.
+      var kotak = l.closest('.daftar-lagu');
+      var atas = l.parentNode.offsetTop;
+      var bawah = atas + l.offsetHeight;
+      if (atas < kotak.scrollTop) kotak.scrollTop = atas;
+      else if (bawah > kotak.scrollTop + kotak.clientHeight) kotak.scrollTop = bawah - kotak.clientHeight;
+    });
+  }
+
+  function tutup() {
+    pemutar.remove();
+    pemutar = null;
+    tandai(null);
+  }
+
+  function buatPemutar() {
+    pemutar = document.createElement('aside');
+    pemutar.className = 'pemutar-tetap';
+    pemutar.setAttribute('aria-label', 'Pemutar musik');
+    pemutar.innerHTML = '<div class="pemutar-bilah"><span class="pemutar-lagu"></span>' +
+      '<button type="button" class="pemutar-tutup" aria-label="Hentikan musik">' +
+      '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>' +
+      '</button></div>';
+    pemutar.querySelector('.pemutar-tutup').addEventListener('click', tutup);
+    document.body.appendChild(pemutar);
+  }
+
   function putar(video) {
+    if (!pemutar) buatPemutar();
+    var lama = pemutar.querySelector('iframe');
+    if (lama) lama.remove();
+
     var bingkai = document.createElement('iframe');
-    bingkai.title = 'Pemutar YouTube: ' + aktif.textContent.trim();
+    bingkai.title = 'Pemutar YouTube';
     bingkai.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     // YouTube menolak memutar bila asal halaman tidak dikirim.
     bingkai.referrerPolicy = 'strict-origin-when-cross-origin';
     bingkai.src = 'https://www.youtube.com/embed/' + (video || 'videoseries') +
-      '?list=' + encodeURIComponent(aktif.dataset.playlist) +
+      '?list=' + encodeURIComponent(playlist) +
       '&autoplay=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    layar.replaceChildren(bingkai);
+    pemutar.appendChild(bingkai);
+    letakkan();
     tandai(video);
 
     muatApi().then(function () {
@@ -67,36 +105,56 @@
     });
   }
 
-  function tampilkanDaftar() {
-    var total = 0;
-    daftar.forEach(function (d) {
-      d.hidden = d.dataset.lagu !== aktif.dataset.playlist;
-      if (!d.hidden) total = d.querySelectorAll('.lagu').length;
+  // Menghubungkan bagian playlist di beranda dengan pemutar.
+  function siapkan() {
+    pengamat.disconnect();
+    layar = document.querySelector('[data-layar]');
+    letakkan();
+    if (!layar) return;
+
+    var mulai = layar.querySelector('[data-putar-playlist]');
+    var pilihan = Array.from(document.querySelectorAll('button[data-playlist]'));
+
+    function tampilkan(tombol) {
+      var nama = tombol.textContent.trim();
+      var total = 0;
+      playlist = tombol.dataset.playlist;
+      pilihan.forEach(function (p) { p.setAttribute('aria-pressed', String(p === tombol)); });
+      document.querySelector('[data-judul-playlist]').textContent = nama;
+      document.querySelector('[data-tautan-playlist]').href = 'https://www.youtube.com/playlist?list=' + encodeURIComponent(playlist);
+      mulai.setAttribute('aria-label', 'Putar playlist ' + nama);
+      document.querySelectorAll('[data-lagu]').forEach(function (d) {
+        d.hidden = d.dataset.lagu !== playlist;
+        if (!d.hidden) total = d.querySelectorAll('.lagu').length;
+      });
+      document.querySelector('[data-jumlah-lagu]').textContent = total ? total + ' lagu · ' : '';
+    }
+
+    pilihan.forEach(function (p) {
+      p.addEventListener('click', function () {
+        if (p.dataset.playlist === playlist) return;
+        tampilkan(p);
+        if (pemutar) putar();
+      });
     });
-    jumlah.textContent = total ? total + ' lagu · ' : '';
+    mulai.addEventListener('click', function () { putar(); });
+    document.querySelectorAll('.lagu').forEach(function (l) {
+      judulLagu[l.dataset.video] = l.querySelector('.lagu-judul').textContent;
+      l.addEventListener('click', function () {
+        putar(l.dataset.video);
+        layar.scrollIntoView({ block: 'nearest' });
+      });
+    });
+
+    tampilkan(pilihan.find(function (p) {
+      return playlist ? p.dataset.playlist === playlist : p.getAttribute('aria-pressed') === 'true';
+    }));
+    tandai(lagu);
+    pengamat.observe(layar);
+    pengamat.observe(document.body);
+    letakkan();
   }
 
-  function pilih(tombol) {
-    if (tombol === aktif) return;
-    aktif = tombol;
-    pilihan.forEach(function (p) { p.setAttribute('aria-pressed', String(p === aktif)); });
-    var nama = aktif.textContent.trim();
-    judul.textContent = nama;
-    tautan.href = 'https://www.youtube.com/playlist?list=' + encodeURIComponent(aktif.dataset.playlist);
-    mulai.setAttribute('aria-label', 'Putar playlist ' + nama);
-    tampilkanDaftar();
-    if (layar.querySelector('iframe')) putar();
-  }
-
-  mulai.addEventListener('click', function () { putar(); });
-  pilihan.forEach(function (p) {
-    p.addEventListener('click', function () { pilih(p); });
-  });
-  document.querySelectorAll('.lagu').forEach(function (l) {
-    l.addEventListener('click', function () {
-      putar(l.dataset.video);
-      layar.scrollIntoView({ block: 'nearest' });
-    });
-  });
-  tampilkanDaftar();
+  siapkan();
+  document.addEventListener('halaman:tiba', siapkan);
 })();
