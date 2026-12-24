@@ -112,52 +112,26 @@
 <div class="playlist-info">
 <h2 class="playlist-judul">Playlist</h2>
 <p class="playlist-teks">Lagu-lagu yang menemani aku menulis dan mengerjakan skripsi. Bisa langsung diputar dari sini.</p>
-<div class="playlist-daftar">
-<span class="pil-aktif">Teman menulis</span>
-<span class="pil">Perjalanan pulang</span>
-<span class="pil">Malam yang panjang</span>
+<!-- Untuk mengaktifkan playlist lain: isi data-playlist dengan ID setelah "list=" di tautan YouTube, lalu hapus "disabled". -->
+<div class="playlist-daftar" role="group" aria-label="Pilih playlist">
+<button type="button" class="pil" data-playlist="PLAzL9m9tvQSg" aria-pressed="true">Perjalanan pulang</button>
+<button type="button" class="pil" data-playlist="" aria-pressed="false" disabled>Teman menulis</button>
+<button type="button" class="pil" data-playlist="" aria-pressed="false" disabled>Malam yang panjang</button>
 </div>
 </div>
 <div class="pemutar">
 <div class="pemutar-atas">
-<div class="pemutar-sampul">Sampul</div>
 <div class="rapat">
-<div class="teks-kecil-abu">Pemutar Spotify / YouTube</div>
-<div class="pemutar-judul">Teman menulis</div>
-<div class="teks-abu">[jumlah] lagu · diperbarui [tanggal]</div>
+<div class="teks-kecil-abu">Diputar lewat YouTube</div>
+<div class="pemutar-judul" data-judul-playlist>Perjalanan pulang</div>
 </div>
+<a class="pemutar-tautan" data-tautan-playlist href="https://www.youtube.com/playlist?list=PLAzL9m9tvQSg" target="_blank" rel="noopener">Buka di YouTube</a>
 </div>
-<div class="lagu">
-<button type="button" disabled aria-label="Putar lagu" class="lagu-tombol"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
-<div class="isi">
-<div class="teks-tebal">[Judul lagu]</div>
-<div class="teks-abu">[Penyanyi]</div>
-</div>
-<span class="teks-abu">3:41</span>
-</div>
-<div class="lagu">
-<button type="button" disabled aria-label="Putar lagu" class="lagu-tombol"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
-<div class="isi">
-<div class="teks-tebal">[Judul lagu]</div>
-<div class="teks-abu">[Penyanyi]</div>
-</div>
-<span class="teks-abu">4:12</span>
-</div>
-<div class="lagu">
-<button type="button" disabled aria-label="Putar lagu" class="lagu-tombol"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
-<div class="isi">
-<div class="teks-tebal">[Judul lagu]</div>
-<div class="teks-abu">[Penyanyi]</div>
-</div>
-<span class="teks-abu">3:05</span>
-</div>
-<div class="lagu">
-<button type="button" disabled aria-label="Putar lagu" class="lagu-tombol"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></button>
-<div class="isi">
-<div class="teks-tebal">[Judul lagu]</div>
-<div class="teks-abu">[Penyanyi]</div>
-</div>
-<span class="teks-abu">5:20</span>
+<div class="pemutar-layar" data-layar>
+<button type="button" class="pemutar-mulai" data-putar-playlist aria-label="Putar playlist Perjalanan pulang">
+<span class="pemutar-tombol"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"></path></svg></span>
+<span>Putar playlist</span>
+</button>
 </div>
 </div>
 </div>
@@ -183,6 +157,6 @@
 </div>
 </div>
 </footer>
-
+<script src="assets/playlist.js" defer></script>
 </body>
 </html>
