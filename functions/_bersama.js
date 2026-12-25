@@ -1,4 +1,6 @@
-// Dipakai bersama oleh _middleware.js dan admin.js.
+// Dipakai bersama oleh semua fungsi.
+
+export const aman = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
 export const KISAH = ['kisah1', 'kisah2', 'kisah3', 'kisah4', 'kisah5', 'kisah6'];
 
@@ -22,6 +24,8 @@ export async function siapkanTabel(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS kunjungan_waktu ON kunjungan (waktu)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sesi (token TEXT PRIMARY KEY, habis INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS percobaan (asal TEXT NOT NULL, waktu INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS dokumen (id TEXT PRIMARY KEY, judul TEXT NOT NULL, ket TEXT NOT NULL, mendatar INTEGER NOT NULL, tampil INTEGER NOT NULL, dibuat INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS dokumen_halaman (dokumen TEXT NOT NULL, nomor INTEGER NOT NULL, jenis TEXT NOT NULL, isi TEXT NOT NULL, PRIMARY KEY (dokumen, nomor))'),
   ]);
 
   // Kolom yang ditambahkan belakangan, untuk database yang sudah telanjur ada.
@@ -68,6 +72,28 @@ export function hapusLama(db) {
 export async function bacaTersembunyi(db) {
   const { results } = await db.prepare('SELECT kunci FROM pengaturan WHERE tampil = 0').all();
   return new Set(results.map((r) => r.kunci));
+}
+
+/* ---------- Dokumen ---------- */
+
+export async function bacaDokumen(db, hanyaTampil) {
+  const { results } = await db.prepare('SELECT id, judul, ket, mendatar, tampil, (SELECT COUNT(*) FROM dokumen_halaman h WHERE h.dokumen = d.id) AS halaman ' +
+    'FROM dokumen d' + (hanyaTampil ? ' WHERE tampil = 1' : '') + ' ORDER BY dibuat, id').all();
+  return results;
+}
+
+// Isi gambar disimpan sebagai teks, karena D1 mengirim data biner sebagai daftar angka.
+export function keBase64(data) {
+  let teks = '';
+  for (let i = 0; i < data.length; i += 32768) teks += String.fromCharCode.apply(null, data.subarray(i, i + 32768));
+  return btoa(teks);
+}
+
+export function dariBase64(teks) {
+  const biner = atob(teks);
+  const data = new Uint8Array(biner.length);
+  for (let i = 0; i < biner.length; i++) data[i] = biner.charCodeAt(i);
+  return data;
 }
 
 /* ---------- Sesi admin ---------- */
