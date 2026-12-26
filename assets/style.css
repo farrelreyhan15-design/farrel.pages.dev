@@ -1075,6 +1075,35 @@ img.karya-gambar {
   font-weight: 600;
 }
 
+/* YouTube dan Instagram */
+.porto-karya.porto-media {
+  padding-top: 0;
+}
+
+.media-video {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.media-video .karya-gambar {
+  object-position: center;
+}
+
+/* Di tengah gambar 16:9, bukan di tengah seluruh tautan */
+.media-putar {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-top: 28.125%;
+  transform: translate(-50%, -50%);
+}
+
+.media-label {
+  margin-top: 10px;
+}
+
 .status {
   display: flex;
   flex-wrap: wrap;
