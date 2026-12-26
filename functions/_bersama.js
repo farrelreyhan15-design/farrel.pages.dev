@@ -9,6 +9,7 @@ export const BAGIAN = [
   { kunci: 'portofolio', nama: 'Portofolio' },
   { kunci: 'sertifikasi', nama: 'Sertifikasi & pelatihan', sub: true },
   { kunci: 'pekerjaan', nama: 'Pengalaman kerja', sub: true },
+  { kunci: 'media', nama: 'YouTube & Instagram', sub: true },
   { kunci: 'playlist', nama: 'Playlist' },
   { kunci: 'pembuka', nama: 'Layar pembuka' },
   ...KISAH.map((kunci, i) => ({ kunci, nama: 'Kisah ' + (i + 1) })),
