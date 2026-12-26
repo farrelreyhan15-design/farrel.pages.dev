@@ -1,6 +1,6 @@
 // Berjalan sebelum setiap laman: menyembunyikan bagian yang dimatikan di
 // ruang admin dan mencatat kunjungan. Tanpa database, situs tampil biasa.
-import { KISAH, bacaTersembunyi, bacaToken, hapusLama, jaringan, siapkanTabel, sudahMasuk } from './_bersama.js';
+import { KISAH, aman, bacaDokumen, bacaTersembunyi, bacaToken, hapusLama, jaringan, siapkanTabel, sudahMasuk } from './_bersama.js';
 
 const NAMA = { beranda: 'Beranda', portofolio: 'Portofolio' };
 KISAH.forEach((k, i) => { NAMA[k] = 'Kisah ' + (i + 1); });
@@ -32,8 +32,22 @@ function tidakAda() {
   });
 }
 
-function saring(respons, url, mati) {
+function tulisDokumen(d) {
+  const alamat = Array.from({ length: d.halaman }, (_, i) => `/dokumen/${d.id}/${i + 1}`);
+  return `<a class="berkas" href="${alamat[0]}" data-berkas="${alamat.join(' ')}" data-judul="${aman(d.judul)}">` +
+    `<img class="berkas-gambar" src="${alamat[0]}" loading="lazy" alt="Halaman pertama ${aman(d.judul)}">` +
+    `<span class="berkas-isi"><span class="berkas-judul">${aman(d.judul)}</span>` + (d.ket ? `<span class="berkas-ket">${aman(d.ket)}</span>` : '') + '</span></a>';
+}
+
+function saring(respons, url, mati, dokumen) {
+  const sampul = dokumen.find((d) => d.mendatar) || dokumen[0];
   return new HTMLRewriter()
+    .on('[data-dokumen]', {
+      element(el) { el.setInnerContent(dokumen.map(tulisDokumen).join(''), { html: true }); },
+    })
+    .on('[data-sampul]', {
+      element(el) { if (sampul) el.replace(`<img class="karya-gambar" src="/dokumen/${sampul.id}/1" loading="lazy" alt="${aman(sampul.judul)}">`, { html: true }); },
+    })
     .on('[data-bagian]', {
       element(el) { if (mati.has(el.getAttribute('data-bagian'))) el.remove(); },
     })
@@ -134,11 +148,6 @@ export async function onRequest({ request, env, next, waitUntil }) {
   if (KISAH.every((k) => mati.has(k))) mati.add('tulisan');
   if (mati.has('playlist')) mati.add('pembuka');
 
-  if (path.startsWith('/assets/gambar/')) {
-    const berkas = /^\/assets\/gambar\/(hasil-uji|sertifikat)/.test(path);
-    return berkas && (mati.has('sertifikasi') || mati.has('portofolio')) ? tidakAda() : next();
-  }
-
   const laman = lamanDari(url.pathname);
   if (mati.has(laman)) return tidakAda();
 
@@ -159,5 +168,13 @@ export async function onRequest({ request, env, next, waitUntil }) {
   baru.headers.delete('etag');
   baru.headers.delete('last-modified');
   baru.headers.set('cache-control', 'no-cache');
-  return saring(baru, url, mati);
+  let dokumen = [];
+  if (laman === 'portofolio' && !mati.has('sertifikasi')) {
+    try {
+      dokumen = (await bacaDokumen(env.DB, true)).filter((d) => d.halaman);
+    } catch (e) {
+      if (!/no such table/.test(e.message)) console.error('Dokumen tidak terbaca:', e.message);
+    }
+  }
+  return saring(baru, url, mati, dokumen);
 }

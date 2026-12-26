@@ -1065,6 +1065,7 @@ html:has(.pembuka[open]) {
 img.karya-gambar {
   height: auto;
   object-fit: cover;
+  object-position: top;
 }
 
 .karya-tautan {
@@ -1161,6 +1162,12 @@ img.karya-gambar {
 
 .berkas:hover .berkas-judul {
   text-decoration: underline;
+}
+
+.berkas-gambar,
+.berkas-halaman,
+img.karya-gambar {
+  filter: grayscale(1);
 }
 
 .berkas-gambar {

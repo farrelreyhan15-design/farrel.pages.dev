@@ -15,7 +15,7 @@ Situs pribadi Farrel: beranda, portofolio, dan seri kisah "Bulan dan Matahari". 
 - `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`: ikon di tab browser dan layar utama HP
 - `assets/berkas.js`: membuka gambar dokumen di portofolio
 - `_redirects`: mengalihkan folder rancangan ke beranda supaya tidak tampil di situs
-- `functions/`: ruang admin (`/admin`), pencatatan kunjungan, dan penyembunyian laman
+- `functions/`: ruang admin (`/admin`), pencatatan kunjungan, penyembunyian laman, dan dokumen portofolio
 - `_routes.json`: berkas yang tidak perlu melewati fungsi
 - `design/`: rancangan asli
 
@@ -34,6 +34,10 @@ Sebelum langkah ini selesai, situs tampil biasa dan `/admin` belum bisa dipakai.
 Mengganti `ADMIN_PASSWORD` mengakhiri semua sesi yang masih masuk. Alamat IP pengunjung tidak disimpan, dan catatan dihapus setelah 90 hari. Laman yang dimatikan tetap terbaca di repo ini selama repo publik.
 
 Bagian baru bisa diberi sakelar dengan menambahkan `data-bagian="nama"` di HTML dan namanya di `functions/_bersama.js`.
+
+## Dokumen portofolio
+
+Gambar sertifikat dan dokumen lain disimpan di database D1, bukan di repo ini. Unggah dan atur lewat bagian **Dokumen** di `/admin`. Dokumen baru tersembunyi sampai sakelarnya dinyalakan, lalu muncul di bagian Sertifikasi & pelatihan. Jangan menaruh dokumen pribadi di repo ini, karena riwayatnya bisa dibaca siapa saja.
 
 ## Mengganti playlist
 

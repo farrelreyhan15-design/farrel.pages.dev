@@ -1,6 +1,6 @@
 // Ruang admin di /admin. Butuh database D1 bernama DB dan rahasia
 // ADMIN_PASSWORD (paling sedikit 12 huruf) di pengaturan Cloudflare Pages.
-import { BAGIAN, KUKI, bacaTersembunyi, bacaToken, hapusLama, kurang, siap, siapkanTabel, sidik, sudahMasuk } from './_bersama.js';
+import { BAGIAN, KUKI, aman, bacaDokumen, bacaTersembunyi, bacaToken, hapusLama, keBase64, kurang, siap, siapkanTabel, sidik, sudahMasuk } from './_bersama.js';
 
 const HARI = 24 * 60 * 60 * 1000;
 const WIB = 7 * 60 * 60 * 1000;
@@ -9,21 +9,23 @@ const JEDA = 15 * 60 * 1000;
 const BATAS_COBA = 8;
 const SEHALAMAN = 50;
 
-const aman = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const MAKS_DOKUMEN = 30;
+const MAKS_HALAMAN = 10;
+const MAKS_UKURAN = 1000 * 1000;
 
 function halaman(isi, status = 200, tambahan = {}) {
   return new Response('<!doctype html><html lang="id"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">' +
     '<title>Ruang admin</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">' +
     '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">' +
-    '<link rel="stylesheet" href="/assets/admin.css"></head><body>' + isi + '</body></html>', {
+    '<link rel="stylesheet" href="/assets/admin.css"><script src="/assets/admin.js" defer></script></head><body>' + isi + '</body></html>', {
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
       'x-robots-tag': 'noindex',
       'referrer-policy': 'same-origin',
-      'content-security-policy': "default-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
+      'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
         "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       ...tambahan,
     },
@@ -87,7 +89,69 @@ async function semua(db, nomor) {
     '</nav><p><a href="/admin">Kembali</a></p></main></div>');
 }
 
-async function utama(db, tersimpan) {
+/* ---------- Dokumen ---------- */
+
+const PESAN_DOKUMEN = {
+  tersimpan: 'Dokumen tersimpan, tetapi belum ditampilkan. Nyalakan sakelarnya kalau sudah siap.',
+  terhapus: 'Dokumen dihapus.',
+  isian: 'Nama dokumen dan gambarnya perlu diisi.',
+  halaman: `Paling banyak ${MAKS_HALAMAN} halaman untuk satu dokumen.`,
+  penuh: `Paling banyak ${MAKS_DOKUMEN} dokumen. Hapus yang tidak dipakai dulu.`,
+  jenis: 'Dokumen harus berupa gambar JPG, PNG, atau WebP.',
+  ukuran: 'Ukuran gambarnya terlalu besar.',
+};
+
+function bagianDokumen(dokumen, pesan) {
+  return '<section id="dokumen" class="dokumen"><h1>Dokumen</h1><p class="abu">Tersimpan di database pribadi, bukan di GitHub.</p>' +
+    (Object.hasOwn(PESAN_DOKUMEN, pesan || '') ? '<p class="pesan" role="status">' + PESAN_DOKUMEN[pesan] + '</p>' : '') +
+    dokumen.map((d) => `<div class="dok"><a href="/dokumen/${d.id}/1"><img src="/dokumen/${d.id}/1" alt="Lihat ${aman(d.judul)}"></a>` +
+      `<div class="dok-isi"><b>${aman(d.judul)}</b><span class="abu">${d.halaman} halaman · ${d.tampil ? 'ditampilkan' : 'disembunyikan'}</span></div>` +
+      `<a class="abu" href="/admin?hapus=${d.id}">Hapus</a>` +
+      `<form method="post" action="/admin"><input type="hidden" name="aksi" value="dokumen-tampil"><input type="hidden" name="id" value="${d.id}">` +
+      `<input type="hidden" name="tampil" value="${d.tampil ? '' : '1'}"><button class="saklar" role="switch" aria-checked="${Boolean(d.tampil)}" aria-label="Tampilkan ${aman(d.judul)}"></button></form></div>`).join('') +
+    '<details class="tambah"><summary>+ Tambah dokumen<span class="abu">Gambar JPG, PNG, atau WebP</span></summary>' +
+    '<form method="post" action="/admin" enctype="multipart/form-data" data-unggah><input type="hidden" name="aksi" value="dokumen-tambah"><input type="hidden" name="mendatar" value="">' +
+    '<label>Nama dokumen<input class="kolom" name="judul" maxlength="80" required></label>' +
+    '<label>Keterangan singkat (boleh kosong)<input class="kolom" name="ket" maxlength="120"></label>' +
+    '<label>Gambar (halamannya diurutkan menurut nama file)<input class="kolom" name="halaman" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label>' +
+    '<button class="utama">Unggah</button><p class="pesan" role="status"></p></form></details></section>';
+}
+
+async function tanyaHapus(db, id) {
+  const d = await db.prepare('SELECT id, judul FROM dokumen WHERE id = ?').bind(id).first();
+  if (!d) return ke('/admin#dokumen');
+  return halaman('<main class="masuk"><h1>Hapus dokumen ini?</h1><p class="abu">' + aman(d.judul) + ' dihapus dari database dan tidak bisa dikembalikan.</p>' +
+    `<form method="post" action="/admin"><input type="hidden" name="aksi" value="dokumen-hapus"><input type="hidden" name="id" value="${d.id}">` +
+    '<button class="utama">Ya, hapus</button></form><p class="pesan"><a href="/admin#dokumen">Batal</a></p></main>');
+}
+
+function jenisGambar(d) {
+  const huruf = (a, b) => String.fromCharCode(...d.subarray(a, b));
+  if (d[0] === 0xFF && d[1] === 0xD8 && d[2] === 0xFF) return 'image/jpeg';
+  if (d[0] === 0x89 && huruf(1, 4) === 'PNG') return 'image/png';
+  return huruf(0, 4) === 'RIFF' && huruf(8, 12) === 'WEBP' ? 'image/webp' : null;
+}
+
+async function tambahDokumen(db, isi) {
+  const judul = String(isi.get('judul') || '').trim().slice(0, 80);
+  const berkas = isi.getAll('halaman').filter((b) => typeof b === 'object' && b.size);
+  if (!judul || !berkas.length) return 'isian';
+  if (berkas.length > MAKS_HALAMAN) return 'halaman';
+  if (berkas.some((b) => b.size > MAKS_UKURAN)) return 'ukuran';
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM dokumen').first()).n >= MAKS_DOKUMEN) return 'penuh';
+  const data = await Promise.all(berkas.map(async (b) => new Uint8Array(await b.arrayBuffer())));
+  const jenis = data.map(jenisGambar);
+  if (jenis.includes(null)) return 'jenis';
+  const id = crypto.randomUUID().replace(/-/g, '');
+  await db.batch([
+    db.prepare('INSERT INTO dokumen (id, judul, ket, mendatar, tampil, dibuat) VALUES (?, ?, ?, ?, 0, ?)')
+      .bind(id, judul, String(isi.get('ket') || '').trim().slice(0, 120), isi.get('mendatar') ? 1 : 0, Date.now()),
+    ...data.map((d, i) => db.prepare('INSERT INTO dokumen_halaman (dokumen, nomor, jenis, isi) VALUES (?, ?, ?, ?)').bind(id, i + 1, jenis[i], keBase64(d))),
+  ]);
+  return 'tersimpan';
+}
+
+async function utama(db, tersimpan, pesan) {
   const awal = awalHari();
   const [, hitung, baris] = await db.batch([
     hapusLama(db),
@@ -98,16 +162,17 @@ async function utama(db, tersimpan) {
   ]);
   const n = hitung.results[0];
   const mati = await bacaTersembunyi(db);
+  const dokumen = await bacaDokumen(db);
   return halaman('<div class="lebar">' + kepala + '<main class="dua"><section><h1>Pengunjung</h1><div class="angka">' +
     angka(n.hari, 'hari ini', n.robotHari) + angka(n.minggu, '7 hari terakhir', n.robotMinggu) + angka(n.bulan, '30 hari terakhir', n.robotBulan) + '</div>' +
     daftar(baris.results) +
     (n.semua > baris.results.length ? `<p class="abu">Menampilkan ${baris.results.length} dari ${n.semua} · <a href="/admin?semua=1">Lihat semua</a></p>` : '') +
     '<p class="abu">Dihitung tiap kali laman dibuka, jadi satu orang bisa tercatat beberapa kali. Tanda "Robot?" adalah perkiraan dari jaringannya. Kunjungan Anda tidak dicatat selama Anda masuk di sini.</p>' +
-    '</section><section><h1>Yang ditampilkan</h1><form method="post" action="/admin"><input type="hidden" name="aksi" value="simpan">' +
+    '</section><div><section><h1>Yang ditampilkan</h1><form method="post" action="/admin"><input type="hidden" name="aksi" value="simpan">' +
     BAGIAN.map((b) => `<label class="sakelar${b.sub ? ' sub' : ''}"><span>${aman(b.nama)}</span><input type="checkbox" name="${b.kunci}"${mati.has(b.kunci) ? '' : ' checked'}></label>`).join('') +
     '<button class="utama">Simpan perubahan</button>' +
     (tersimpan ? '<p class="pesan" role="status">Tersimpan. Perubahannya langsung berlaku.</p>' : '') +
-    '</form></section></main></div>');
+    '</form></section>' + bagianDokumen(dokumen, pesan) + '</div></main></div>');
 }
 
 async function masuk(request, env, sandi) {
@@ -142,13 +207,16 @@ export async function onRequestGet({ request, env }) {
   await siapkanTabel(env.DB);
   if (!await sudahMasuk(request, env)) return layarMasuk();
   const cari = new URL(request.url).searchParams;
-  return cari.has('semua') ? semua(env.DB, Number(cari.get('semua'))) : utama(env.DB, cari.has('tersimpan'));
+  if (cari.has('hapus')) return tanyaHapus(env.DB, cari.get('hapus'));
+  return cari.has('semua') ? semua(env.DB, Number(cari.get('semua'))) : utama(env.DB, cari.has('tersimpan'), cari.get('dokumen'));
 }
 
 export async function onRequestPost({ request, env }) {
   if (!siap(env)) return ke('/admin');
   if (request.headers.get('origin') !== new URL(request.url).origin) return layarMasuk('Permintaan ditolak. Coba lagi dari laman ini.', 403);
   await siapkanTabel(env.DB);
+  // Unggahan baru dibaca setelah dipastikan dari Anda.
+  if (/multipart/i.test(request.headers.get('content-type') || '') && !await sudahMasuk(request, env)) return layarMasuk('Sesi Anda sudah berakhir. Masuk lagi, ya.', 401);
   const isi = await request.formData();
   const aksi = isi.get('aksi');
   if (aksi === 'masuk') return masuk(request, env, String(isi.get('sandi') || ''));
@@ -162,6 +230,19 @@ export async function onRequestPost({ request, env }) {
     await env.DB.batch(BAGIAN.map((b) => env.DB.prepare('INSERT INTO pengaturan (kunci, tampil) VALUES (?, ?) ON CONFLICT (kunci) DO UPDATE SET tampil = excluded.tampil')
       .bind(b.kunci, isi.has(b.kunci) ? 1 : 0)));
     return ke('/admin?tersimpan=1');
+  }
+  if (aksi === 'dokumen-tambah') return ke('/admin?dokumen=' + await tambahDokumen(env.DB, isi) + '#dokumen');
+  const id = String(isi.get('id') || '');
+  if (aksi === 'dokumen-tampil') {
+    await env.DB.prepare('UPDATE dokumen SET tampil = ? WHERE id = ?').bind(isi.get('tampil') ? 1 : 0, id).run();
+    return ke('/admin#dokumen');
+  }
+  if (aksi === 'dokumen-hapus') {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM dokumen_halaman WHERE dokumen = ?').bind(id),
+      env.DB.prepare('DELETE FROM dokumen WHERE id = ?').bind(id),
+    ]);
+    return ke('/admin?dokumen=terhapus#dokumen');
   }
   return ke('/admin');
 }
